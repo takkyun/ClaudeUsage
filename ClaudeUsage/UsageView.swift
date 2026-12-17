@@ -15,12 +15,14 @@ struct UsageView: View {
                     title: "Session (5h)",
                     utilization: snap.sessionUtilization,
                     resetsAt: snap.sessionResetsAt,
+                    window: .session,
                     includeDateInReset: false
                 )
                 UsageRow(
                     title: "Weekly (7d)",
                     utilization: snap.weeklyUtilization,
                     resetsAt: snap.weeklyResetsAt,
+                    window: .weekly,
                     includeDateInReset: true
                 )
                 if let sonnetUtil = snap.weeklySonnetUtilization {
@@ -28,6 +30,7 @@ struct UsageView: View {
                         title: "Weekly Sonnet (7d)",
                         utilization: sonnetUtil,
                         resetsAt: snap.weeklySonnetResetsAt,
+                        window: .weekly,
                         includeDateInReset: true
                     )
                 }
@@ -131,10 +134,12 @@ struct UsageRow: View {
     let title: String
     let utilization: Double
     let resetsAt: Date?
+    let window: UsageWindow
     var includeDateInReset: Bool
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 3) {
+        let pace = UsagePace(utilization: utilization, resetsAt: resetsAt, window: window)
+        VStack(alignment: .leading, spacing: 4) {
             HStack {
                 Text(title).font(.subheadline)
                 Spacer()
@@ -144,18 +149,26 @@ struct UsageRow: View {
                         .foregroundStyle(.secondary)
                 }
             }
-            ProgressView(value: min(utilization / 100, 1.0))
-                .tint(color(for: utilization))
-            Text("\(Int(utilization))% used")
+            UsageBar(pace: pace, height: 6)
+            Text(summary(pace))
                 .font(.caption2)
+                .monospacedDigit()
                 .foregroundStyle(.secondary)
         }
+        .help(tooltip(pace))
     }
 
-    private func color(for util: Double) -> Color {
-        if util < 70 { return .green }
-        else if util < 90 { return .orange }
-        else { return .red }
+    private func summary(_ pace: UsagePace) -> String {
+        guard let elapsed = pace.elapsedPercent else { return "\(pace.usedPercent)% used" }
+        return "\(pace.usedPercent)% used · \(elapsed)% of time elapsed"
+    }
+
+    private func tooltip(_ pace: UsagePace) -> String {
+        let remaining = max(100 - pace.usedPercent, 0)
+        let base = "\(pace.usedPercent)% used · \(remaining)% left"
+        guard let elapsed = pace.elapsedPercent else { return base }
+        let paceNote = pace.isOverPace ? " (over pace)" : ""
+        return "\(base) · marker shows \(elapsed)% of the window elapsed\(paceNote)"
     }
 
     private func formatResetTime(_ date: Date) -> String {

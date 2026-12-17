@@ -45,15 +45,16 @@ struct ClaudeUsageWidgetEntryView: View {
     var body: some View {
         switch family {
         case .systemSmall:
-            SmallUsageView(snapshot: entry.snapshot)
+            SmallUsageView(snapshot: entry.snapshot, now: entry.date)
         default:
-            MediumUsageView(snapshot: entry.snapshot)
+            MediumUsageView(snapshot: entry.snapshot, now: entry.date)
         }
     }
 }
 
 private struct SmallUsageView: View {
     let snapshot: UsageSnapshot?
+    let now: Date
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
@@ -61,9 +62,15 @@ private struct SmallUsageView: View {
                 .font(.caption2)
                 .foregroundStyle(.secondary)
             if let snap = snapshot {
-                Text("\(Int(snap.sessionUtilization))%")
+                let pace = UsagePace(
+                    utilization: snap.sessionUtilization,
+                    resetsAt: snap.sessionResetsAt,
+                    window: .session,
+                    now: now
+                )
+                Text("\(pace.usedPercent)%")
                     .font(.system(size: 40, weight: .bold, design: .rounded))
-                    .foregroundStyle(color(for: snap.sessionUtilization))
+                    .foregroundStyle(pace.barColor)
                 Text("Session (5h)")
                     .font(.caption2)
                     .foregroundStyle(.secondary)
@@ -87,6 +94,7 @@ private struct SmallUsageView: View {
 
 private struct MediumUsageView: View {
     let snapshot: UsageSnapshot?
+    let now: Date
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -95,10 +103,19 @@ private struct MediumUsageView: View {
                 .foregroundStyle(.secondary)
 
             if let snap = snapshot {
-                MetricBar(title: "Session (5h)", utilization: snap.sessionUtilization)
-                MetricBar(title: "Weekly (7d)", utilization: snap.weeklyUtilization)
+                MetricBar(
+                    title: "Session (5h)",
+                    pace: UsagePace(utilization: snap.sessionUtilization, resetsAt: snap.sessionResetsAt, window: .session, now: now)
+                )
+                MetricBar(
+                    title: "Weekly (7d)",
+                    pace: UsagePace(utilization: snap.weeklyUtilization, resetsAt: snap.weeklyResetsAt, window: .weekly, now: now)
+                )
                 if let sonnet = snap.weeklySonnetUtilization {
-                    MetricBar(title: "Weekly Sonnet", utilization: sonnet)
+                    MetricBar(
+                        title: "Weekly Sonnet",
+                        pace: UsagePace(utilization: sonnet, resetsAt: snap.weeklySonnetResetsAt, window: .weekly, now: now)
+                    )
                 }
                 if let msg = snap.errorMessage {
                     Text(msg)
@@ -118,37 +135,25 @@ private struct MediumUsageView: View {
 
 private struct MetricBar: View {
     let title: String
-    let utilization: Double
+    let pace: UsagePace
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack {
+        VStack(alignment: .leading, spacing: 3) {
+            HStack(spacing: 0) {
                 Text(title).font(.caption2)
                 Spacer()
-                Text("\(Int(utilization))%")
-                    .font(.caption2)
-                    .monospacedDigit()
-                    .foregroundStyle(color(for: utilization))
-            }
-            GeometryReader { geo in
-                ZStack(alignment: .leading) {
-                    Capsule()
-                        .fill(Color.gray.opacity(0.35))
-                    Capsule()
-                        .fill(color(for: utilization))
-                        .frame(width: geo.size.width * min(utilization / 100, 1.0))
-                        .widgetAccentable()
+                Text("\(pace.usedPercent)%")
+                    .foregroundStyle(pace.barColor)
+                if let elapsed = pace.elapsedPercent {
+                    Text(" · \(elapsed)% elapsed")
+                        .foregroundStyle(.secondary)
                 }
             }
-            .frame(height: 8)
+            .font(.caption2)
+            .monospacedDigit()
+            UsageBar(pace: pace)
         }
     }
-}
-
-private func color(for util: Double) -> Color {
-    if util < 70 { return .green }
-    else if util < 90 { return .orange }
-    else { return .red }
 }
 
 private func formatTime(_ date: Date) -> String {
