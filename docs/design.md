@@ -103,7 +103,8 @@ struct UsageSnapshot: Codable {
 - `UsageEntry { date; snapshot }` and `UsageProvider` reading `SharedStore.loadSnapshot()`. Timeline policy `.after(now + 5min)`.
 - `systemSmall` — session % large; `systemMedium` — three bars.
 - Bars are hand-rolled `Capsule`s with `.widgetAccentable()` on the fill, so accented rendering (desktop inactive state) preserves track/fill contrast.
-- Color thresholds: 70 / 90 → green / amber / red.
+- Each bar carries a vertical marker at the elapsed fraction of its window (5 h / 7 d, derived from `resets_at`); shared as `UsageBar` / `UsagePace` in `Shared/UsagePace.swift` and used by the popover too.
+- Bar color: red at ≥ 90 %, yellow when usage is ahead of elapsed time (over pace), green otherwise. Without `resets_at` the pace is unknown and the fixed 70 / 90 → green / amber / red thresholds apply.
 
 ---
 

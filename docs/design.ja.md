@@ -103,7 +103,8 @@ struct UsageSnapshot: Codable {
 - `UsageEntry { date; snapshot }` と `UsageProvider` が `SharedStore.loadSnapshot()` を読む。Timeline ポリシーは `.after(now + 5min)`
 - `systemSmall` はセッション % の大きな表示、`systemMedium` は 3 本バー
 - バーは `Capsule` を手書きし fill に `.widgetAccentable()` — accented rendering でも track/fill のコントラストを維持
-- 色しきい値: 70 / 90 → 緑 / 橙 / 赤
+- 各バーには、枠 (5 時間 / 7 日) のうち経過した割合の位置に縦線を引く。経過割合は `resets_at` から算出する。`Shared/UsagePace.swift` の `UsageBar` / `UsagePace` として popover と共用
+- バーの色: 90% 以上は赤、使用率が経過割合を上回っている (オーバーペース) ときは黄、それ以外は緑。`resets_at` がない場合はペースを判定できないため、従来の 70 / 90 → 緑 / 橙 / 赤 のしきい値を使う
 
 ---
 
