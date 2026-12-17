@@ -96,15 +96,19 @@ enum ClaudeUsageAPI {
             throw ClaudeUsageAPIError.decodingFailed
         }
 
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        // resets_at may arrive without a fractional part. The fractional-only formatter rejects
+        // that form, which left every stored reset time nil (seen 2026-12-17).
+        let whole = ISO8601DateFormatter()
+        whole.formatOptions = [.withInternetDateTime]
 
         func parseBucket(_ dict: [String: Any]?) -> (util: Double, resetsAt: Date?) {
             guard let dict else { return (0, nil) }
             let util = (dict["utilization"] as? Double) ?? 0
             let resets: Date?
             if let s = dict["resets_at"] as? String {
-                resets = formatter.date(from: s)
+                resets = fractional.date(from: s) ?? whole.date(from: s)
             } else {
                 resets = nil
             }

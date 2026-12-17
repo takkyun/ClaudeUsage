@@ -51,7 +51,7 @@ Headers:
 }
 ```
 - `utilization` is a percentage 0–100.
-- `resets_at` is ISO8601 with fractional seconds → `ISO8601DateFormatter` with `.withFractionalSeconds`.
+- `resets_at` is ISO8601, with or without fractional seconds → parse with `.withFractionalSeconds` first, then without.
 - `seven_day_sonnet` is Pro-only and may be absent.
 
 ### Refresh interval
