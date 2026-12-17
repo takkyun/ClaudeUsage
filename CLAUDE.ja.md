@@ -21,7 +21,7 @@ Claude.ai の利用量を macOS のメニューバー popover + WidgetKit ウィ
 - **Endpoint**: `GET https://claude.ai/api/organizations/{orgId}/usage`
 - **Auth**: HTTP `Cookie:` ヘッダー文字列。WebView サインインで自動取得するか、DevTools から貼る
 - **orgId**: cookie 内 `lastActiveOrg=<UUID>` から取る (無ければ `/api/bootstrap` にフォールバック)
-- **Response**: `five_hour` / `seven_day` / `seven_day_sonnet` (任意) の各 `utilization` (0-100) と `resets_at` (ISO8601 小数秒)
+- **Response**: `five_hour` / `seven_day` / `seven_day_sonnet` (任意) の各 `utilization` (0-100) と `resets_at` (ISO8601、小数秒あり・なしの両方)
 - **Refresh**: 5 分ごと
 
 ## アーキテクチャルール

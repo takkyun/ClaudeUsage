@@ -21,7 +21,7 @@ Key points:
 - **Endpoint**: `GET https://claude.ai/api/organizations/{orgId}/usage`
 - **Auth**: the HTTP `Cookie:` header string. Obtained either from the in-app WebView sign-in or pasted from DevTools.
 - **orgId**: extracted from `lastActiveOrg=<UUID>` in the cookie; falls back to `/api/bootstrap` if absent.
-- **Response**: `five_hour` / `seven_day` / `seven_day_sonnet` (optional) each with `utilization` (0-100) and `resets_at` (ISO8601 with fractional seconds).
+- **Response**: `five_hour` / `seven_day` / `seven_day_sonnet` (optional) each with `utilization` (0-100) and `resets_at` (ISO8601, with or without fractional seconds).
 - **Refresh**: every 5 minutes.
 
 ## Architecture rules
